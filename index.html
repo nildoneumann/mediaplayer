@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Media Player PRO</title>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Media Player PRO">
+
+
+<style>
+:root {
+    --bg:#101827;
+    --panel:#192438;
+    --panel2:#202e45;
+    --primary:#3998ff;
+    --text:#f1f5f9;
+    --muted:#91a0b5;
+    --border:#2d3b50;
+    --danger:#ff7777;
+    --green:#5be0a0;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+
+body {
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+
+button,input,select {font:inherit}
+button {cursor:pointer}
+
+.app {
+    max-width:1250px;
+    margin:auto;
+    padding:20px;
+}
+
+header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:22px;
+}
+
+.logo {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.logo-icon {
+    width:48px;
+    height:48px;
+    border-radius:14px;
+    background:linear-gradient(135deg,#1685ff,#7255ed);
+    display:grid;
+    place-items:center;
+    font-size:25px;
+}
+
+.logo h1 {font-size:21px}
+.logo p {color:var(--muted);font-size:12px;margin-top:4px}
+
+.status {
+    color:var(--green);
+    background:#17372e;
+    padding:9px 13px;
+    border-radius:20px;
+    font-size:11px;
+}
+
+/* PLAYER */
+
+.layout {
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:18px;
+    align-items:start;
+}
+
+.panel {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px;
+}
+
+.title {
+    font-size:16px;
+    margin-bottom:15px;
+}
+
+.player {
+    min-height:310px;
+    background:#080f1b;
+    border-radius:14px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    padding:20px;
+}
+
+.player video {
+    width:100%;
+    max-height:400px;
+    background:#000;
+    display:none;
+}
+
+.empty-player {
+    text-align:center;
+    color:var(--muted);
+}
+
+.empty-player div {font-size:55px;margin-bottom:15px}
+.empty-player p {font-size:13px;line-height:1.7;margin-top:8px}
+
+.audio-art {
+    width:150px;
+    height:150px;
+    border-radius:23px;
+    background:linear-gradient(135deg,#1767d0,#7048cb);
+    display:none;
+    place-items:center;
+    font-size:65px;
+}
+
+.audio-art.playing {animation:pulse 2s infinite}
+
+@keyframes pulse {
+    50% {transform:scale(1.04)}
+}
+
+.now-playing {
+    margin-top:18px;
+    text-align:center;
+    width:100%;
+    display:none;
+}
+
+.now-playing h3 {
+    font-size:16px;
+    overflow-wrap:anywhere;
+}
+
+.now-playing p {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:6px;
+}
+
+.audio-element {
+    width:100%;
+    margin-top:18px;
+    display:none;
+}
+
+.controls {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:13px;
+    margin-top:19px;
+}
+
+.control-btn {
+    width:42px;
+    height:42px;
+    border:0;
+    border-radius:50%;
+    background:var(--panel2);
+    color:white;
+    font-size:18px;
+}
+
+.control-btn.active {
+    color:#65b4ff;
+    background:#174e80;
+}
+
+.control-btn.main {
+    width:55px;
+    height:55px;
+    background:var(--primary);
+    font-size:23px;
+}
+
+.control-btn:disabled {
+    opacity:.35;
+    cursor:not-allowed;
+}
+
+.player-options {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-top:18px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.volume {
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.volume input {
+    width:85px;
+    accent-color:var(--primary);
+}
+
+/* NAVEGAÇÃO */
+
+.tabs {
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    margin-bottom:16px;
+    padding-bottom:5px;
+}
+
+.tab {
+    border:0;
+    padding:11px 13px;
+    border-radius:9px;
+    background:var(--panel2);
+    color:var(--muted);
+    font-size:12px;
+    white-space:nowrap;
+}
+
+.tab.active {
+    background:var(--primary);
+    color:white;
+}
+
+/* BIBLIOTECA */
+
+.library-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:14px;
+}
+
+.counter {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.upload-area {
+    border:2px dashed #3a506b;
+    border-radius:12px;
+    padding:18px 12px;
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.upload-area.drag {
+    background:#193858;
+    border-color:var(--primary);
+}
+
+.upload-icon {font-size:32px;margin-bottom:8px}
+
+.upload-area p {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+    margin:7px 0 13px;
+}
+
+.btn-primary {
+    border:0;
+    background:var(--primary);
+    color:white;
+    border-radius:9px;
+    padding:11px 15px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.btn-secondary {
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:white;
+    padding:9px 12px;
+    border-radius:8px;
+    font-size:12px;
+}
+
+.btn-danger {
+    border:1px solid #633d49;
+    background:#3c2630;
+    color:#ff9999;
+    padding:9px 12px;
+    border-radius:8px;
+    font-size:12px;
+}
+
+.search {
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#101827;
+    color:white;
+    outline:none;
+    margin-bottom:12px;
+}
+
+.search:focus {border-color:var(--primary)}
+
+.filters {
+    display:flex;
+    gap:7px;
+    margin-bottom:13px;
+    flex-wrap:wrap;
+}
+
+.filter {
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--muted);
+    border-radius:20px;
+    padding:7px 12px;
+    font-size:11px;
+}
+
+.filter.active {
+    color:white;
+    border-color:var(--primary);
+    background:#174e80;
+}
+
+.library-list {
+    max-height:420px;
+    overflow-y:auto;
+}
+
+.media-item {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:5px;
+    cursor:pointer;
+    border:1px solid transparent;
+}
+
+.media-item:hover {background:var(--panel2)}
+
+.media-item.selected {
+    background:#173553;
+    border-color:#276ca8;
+}
+
+.media-icon {
+    width:42px;
+    height:42px;
+    border-radius:10px;
+    background:var(--panel2);
+    display:grid;
+    place-items:center;
+    font-size:20px;
+    flex-shrink:0;
+}
+
+.media-info {min-width:0;flex:1}
+
+.media-info strong {
+    display:block;
+    font-size:12px;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+}
+
+.media-info span {
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin-top:5px;
+}
+
+.item-actions {
+    display:flex;
+    align-items:center;
+    gap:2px;
+}
+
+.icon-btn {
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    font-size:17px;
+    padding:6px;
+}
+
+.icon-btn.favorite {color:#aefc53}
+.icon-btn.remove {color:var(--danger)}
+
+.empty-list {
+    text-align:center;
+    padding:35px 10px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.8;
+}
+
+/* PLAYLISTS */
+
+.playlist-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.playlist-card {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    padding:13px;
+    border-radius:11px;
+    margin-bottom:9px;
+    cursor:pointer;
+}
+
+.playlist-card:hover {border-color:var(--primary)}
+
+.playlist-cover {
+    width:48px;
+    height:48px;
+    border-radius:10px;
+    background:linear-gradient(135deg,#1767d0,#7048cb);
+    display:grid;
+    place-items:center;
+    font-size:24px;
+    flex-shrink:0;
+}
+
+.playlist-info {flex:1;min-width:0}
+.playlist-info strong {font-size:13px}
+.playlist-info p {color:var(--muted);font-size:11px;margin-top:5px}
+
+.playlist-actions {display:flex;gap:4px}
+
+/* HISTÓRICO */
+
+.history-item {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px;
+    background:var(--panel2);
+    border-radius:9px;
+    margin-bottom:7px;
+    cursor:pointer;
+}
+
+.history-item div:nth-child(2) {flex:1;min-width:0}
+.history-item strong {
+    font-size:12px;
+    display:block;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+}
+
+.history-item small {
+    display:block;
+    font-size:10px;
+    color:var(--muted);
+    margin-top:5px;
+}
+
+/* RODAPÉ */
+
+footer {
+    text-align:center;
+    color:#718096;
+    font-size:11px;
+    padding:25px 0 10px;
+}
+
+/* MODAL */
+
+.modal-backdrop {
+    position:fixed;
+    inset:0;
+    background:#000a;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    z-index:10;
+}
+
+.modal-backdrop.show {display:flex}
+
+.modal {
+    width:100%;
+    max-width:400px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:20px;
+}
+
+.modal h3 {font-size:17px;margin-bottom:15px}
+
+.modal input {
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    background:#101827;
+    color:white;
+    border-radius:8px;
+    margin-bottom:15px;
+    outline:none;
+}
+
+.modal-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+}
+
+/* RESPONSIVO */
+
+@media(max-width:800px) {
+    .layout {grid-template-columns:1fr}
+    .app {padding:14px}
+    .library-list {max-height:380px}
+}
+
+@media(max-width:450px) {
+    header {align-items:flex-start}
+    .logo h1 {font-size:17px}
+    .status {font-size:10px;padding:8px}
+    .panel {padding:13px}
+    .player {min-height:260px}
+    .audio-art {width:125px;height:125px;font-size:55px}
+    .controls {gap:10px}
+    .control-btn {width:39px;height:39px}
+    .control-btn.main {width:51px;height:51px}
+}
+
+/* ===== CORREÇÃO DEFINITIVA DE LARGURA / MOBILE ===== */
+
+/* Evita que o tamanho mínimo do conteúdo force a página a crescer */
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+body {
+    overflow-x: clip;
+}
+
+.app {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Grid: minmax(0, ...) permite que as colunas encolham de verdade */
+.layout {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.layout > .panel,
+.panel,
+.page {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* O player não pode impor largura mínima ao painel */
+.player,
+.player video,
+.audio-element,
+.now-playing {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.now-playing h3 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Abas podem rolar dentro da própria faixa, sem alargar a página */
+.tabs {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.tab {
+    flex: 0 0 auto;
+}
+
+/* Linhas da biblioteca: nome encolhe, ações mantêm seu espaço */
+.library-list,
+#playlistTracks,
+#favoritesList,
+#historyList,
+#playlistList,
+#playlistDetail {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.media-item,
+.history-item,
+.playlist-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.media-item {
+    overflow: hidden;
+}
+
+.media-info,
+.playlist-info,
+.history-item div:nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.media-info strong,
+.playlist-info strong,
+.history-item strong,
+#playlistDetailTitle {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.media-info span,
+.playlist-info p,
+.history-item small {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.item-actions,
+.playlist-actions {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+/* Controles flexíveis em aparelhos estreitos */
+header,
+.library-header,
+.playlist-header,
+.player-options {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (max-width: 800px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .layout > .panel {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 450px) {
+    .app {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .panel {
+        min-width: 0;
+        padding: 13px;
+    }
+
+    .media-item {
+        gap: 7px;
+        padding: 8px 6px;
+    }
+
+    .media-icon {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+    }
+
+    .item-actions {
+        gap: 0;
+    }
+
+    .icon-btn {
+        padding: 5px 4px;
+        font-size: 16px;
+    }
+
+    .playlist-card {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .playlist-cover {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+    }
+
+    .player-options {
+        flex-wrap: wrap;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">▶</div>
+        <div>
+            <h1>Media Player PRO</h1>
+            <p>Sua biblioteca de áudio e vídeo</p>
+        </div>
+    </div>
+    <div class="status" id="dbStatus">● Inicializando...</div>
+</header>
+
+<div class="layout">
+
+<!-- PLAYER -->
+
+<section class="panel">
+
+    <h2 class="title">Reprodutor</h2>
+
+    <div class="player" id="player">
+
+        <div class="empty-player" id="emptyPlayer">
+            <div>🎵</div>
+            <strong>Nenhuma mídia selecionada</strong>
+            <p>Escolha uma música ou vídeo<br>na sua biblioteca.</p>
+        </div>
+
+        <div class="audio-art" id="audioArt">🎵</div>
+
+        <video id="videoPlayer" controls playsinline></video>
+
+        <div class="now-playing" id="nowPlaying">
+            <h3 id="mediaTitle">Nome do arquivo</h3>
+            <p id="mediaType">Áudio</p>
+        </div>
+
+        <audio id="audioPlayer" class="audio-element" controls></audio>
+
+    </div>
+
+    <div class="controls">
+        <button class="control-btn" id="shuffleBtn" title="Aleatório">🔀</button>
+        <button class="control-btn" id="prevBtn" title="Anterior">⏮</button>
+        <button class="control-btn main" id="playBtn" disabled>▶</button>
+        <button class="control-btn" id="nextBtn" title="Próximo">⏭</button>
+        <button class="control-btn" id="repeatBtn" title="Repetir">🔁</button>
+    </div>
+
+    <div class="player-options">
+        <span id="statusText">Aguardando mídia</span>
+        <div class="volume">
+            <span>🔊</span>
+            <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
+        </div>
+    </div>
+
+</section>
+
+<!-- BIBLIOTECA E SEÇÕES -->
+
+<section class="panel">
+
+    <nav class="tabs">
+        <button class="tab active" data-page="library">📂 Biblioteca</button>
+        <button class="tab" data-page="playlists">📋 Playlists</button>
+        <button class="tab" data-page="favorites">⭐ Favoritos</button>
+        <button class="tab" data-page="history">🕘 Histórico</button>
+    </nav>
+
+    <!-- BIBLIOTECA -->
+
+    <div class="page" id="page-library">
+
+        <div class="library-header">
+            <h2 class="title" style="margin:0">Minha biblioteca</h2>
+            <span class="counter" id="counter">0 arquivos</span>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📂</div>
+            <strong>Adicionar mídias</strong>
+            <p>Selecione arquivos ou arraste para cá.</p>
+            <button class="btn-primary" id="selectBtn">+ Selecionar arquivos</button>
+            <input type="file" id="fileInput" accept="audio/*,video/*" multiple hidden>
+        </div>
+
+        <input class="search" id="searchInput" type="search" placeholder="🔎 Buscar arquivo...">
+
+        <div class="filters">
+            <button class="filter active" data-filter="all">Todos</button>
+            <button class="filter" data-filter="audio">🎵 Áudios</button>
+            <button class="filter" data-filter="video">🎬 Vídeos</button>
+        </div>
+
+        <div class="library-list" id="libraryList">
+            <div class="empty-list">Carregando biblioteca...</div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:12px">
+            <button class="btn-danger" id="clearBtn">Limpar biblioteca</button>
+        </div>
+
+    </div>
+
+    <!-- PLAYLISTS -->
+
+    <div class="page" id="page-playlists" hidden>
+
+        <div class="playlist-header">
+            <h2 class="title" style="margin:0">Minhas playlists</h2>
+            <button class="btn-primary" id="createPlaylistBtn">+ Criar lista</button>
+        </div>
+
+        <div id="playlistList"></div>
+
+        <div id="playlistDetail" hidden>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                <div>
+                    <strong id="playlistDetailTitle"></strong>
+                    <p id="playlistDetailCount" style="font-size:11px;color:var(--muted);margin-top:5px"></p>
+                </div>
+                <button class="btn-secondary" id="backPlaylists">← Voltar</button>
+            </div>
+            <div id="playlistTracks"></div>
+            <p style="font-size:11px;color:var(--muted);margin-top:12px">
+                Para adicionar arquivos, volte à Biblioteca e utilize o botão ＋ de cada mídia.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- FAVORITOS -->
+
+    <div class="page" id="page-favorites" hidden>
+        <h2 class="title">⭐ Minhas mídias favoritas</h2>
+        <div id="favoritesList"></div>
+    </div>
+
+    <!-- HISTÓRICO -->
+
+    <div class="page" id="page-history" hidden>
+        <div class="library-header">
+            <h2 class="title" style="margin:0">🕘 Reproduzidos recentemente</h2>
+            <button class="btn-secondary" id="clearHistoryBtn">Limpar</button>
+        </div>
+        <div id="historyList"></div>
+    </div>
+
+</section>
+</div>
+
+<footer>
+    MEDIA PLAYER PRO · VERSÃO 2.0<br>
+    Biblioteca local com IndexedDB
+</footer>
+
+</div>
+
+<!-- MODAL PLAYLIST -->
+
+<div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+        <h3>Nova playlist</h3>
+        <input id="playlistName" type="text" placeholder="Nome da playlist">
+        <div class="modal-actions">
+            <button class="btn-secondary" id="cancelModal">Cancelar</button>
+            <button class="btn-primary" id="savePlaylist">Criar playlist</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+// ============================================
+// BANCO DE DADOS INDEXEDDB
+// ============================================
+
+const DB_NAME = "MediaPlayerPRO";
+const DB_VERSION = 1;
+
+let db;
+
+function openDatabase() {
+
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = event => {
+
+            const database = event.target.result;
+
+            if (!database.objectStoreNames.contains("media")) {
+                database.createObjectStore("media", {
+                    keyPath:"id",
+                    autoIncrement:true
+                });
+            }
+
+            if (!database.objectStoreNames.contains("playlists")) {
+                database.createObjectStore("playlists", {
+                    keyPath:"id",
+                    autoIncrement:true
+                });
+            }
+
+            if (!database.objectStoreNames.contains("history")) {
+                database.createObjectStore("history", {
+                    keyPath:"id",
+                    autoIncrement:true
+                });
+            }
+
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+
+    });
+
+}
+
+function dbTransaction(store, mode = "readonly") {
+    return db.transaction(store, mode).objectStore(store);
+}
+
+function dbRequest(request) {
+
+    return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+
+}
+
+async function getAll(store) {
+    return dbRequest(dbTransaction(store).getAll());
+}
+
+async function getById(store, id) {
+    return dbRequest(dbTransaction(store).get(Number(id)));
+}
+
+async function saveRecord(store, record) {
+    return dbRequest(dbTransaction(store, "readwrite").put(record));
+}
+
+async function addRecord(store, record) {
+    return dbRequest(dbTransaction(store, "readwrite").add(record));
+}
+
+async function deleteRecord(store, id) {
+    return dbRequest(dbTransaction(store, "readwrite").delete(Number(id)));
+}
+
+async function clearStore(store) {
+    return dbRequest(dbTransaction(store, "readwrite").clear());
+}
+
+// ============================================
+// ELEMENTOS
+// ============================================
+
+const $ = id => document.getElementById(id);
+
+const fileInput = $("fileInput");
+const audio = $("audioPlayer");
+const video = $("videoPlayer");
+
+let library = [];
+let playlists = [];
+let history = [];
+
+let currentId = null;
+let currentURL = null;
+let currentQueue = [];
+
+let activeFilter = "all";
+let shuffle = false;
+let repeat = false;
+let activePlaylistId = null;
+
+// ============================================
+// INICIALIZAÇÃO
+// ============================================
+
+async function initialize() {
+
+    try {
+
+        db = await openDatabase();
+
+        $("dbStatus").textContent = "● Banco conectado";
+
+        await loadAll();
+
+        $("statusText").textContent = "Biblioteca pronta";
+
+    } catch(error) {
+
+        console.error(error);
+
+        $("dbStatus").textContent = "● Erro no banco";
+
+        alert("Não foi possível abrir o banco de dados. Verifique se o navegador permite armazenamento local.");
+
+    }
+
+}
+
+async function loadAll() {
+
+    library = await getAll("media");
+    playlists = await getAll("playlists");
+    history = await getAll("history");
+
+    renderLibrary();
+    renderPlaylists();
+    renderFavorites();
+    renderHistory();
+
+}
+
+// ============================================
+// ADICIONAR ARQUIVOS
+// ============================================
+
+$("selectBtn").addEventListener("click", () => fileInput.click());
+
+fileInput.addEventListener("change", async e => {
+
+    await addFiles(e.target.files);
+    fileInput.value = "";
+
+});
+
+async function addFiles(files) {
+
+    const validFiles = Array.from(files).filter(file =>
+        file.type.startsWith("audio/") ||
+        file.type.startsWith("video/")
+    );
+
+    if (!validFiles.length) {
+        alert("Selecione arquivos de áudio ou vídeo válidos.");
+        return;
+    }
+
+    $("selectBtn").disabled = true;
+
+    try {
+
+        for (const file of validFiles) {
+
+            const record = {
+                name:file.name,
+                type:file.type.startsWith("video/") ? "video" : "audio",
+                mime:file.type,
+                size:file.size,
+                blob:file,
+                favorite:false,
+                addedAt:Date.now(),
+                lastPlayed:null
+            };
+
+            await addRecord("media", record);
+
+        }
+
+        await loadAll();
+
+        $("statusText").textContent =
+            validFiles.length + " arquivo(s) adicionado(s)";
+
+    } catch(error) {
+
+        console.error(error);
+
+        alert("Não foi possível armazenar todos os arquivos. O espaço disponível no navegador pode ser insuficiente.");
+
+    } finally {
+
+        $("selectBtn").disabled = false;
+
+    }
+
+}
+
+// ============================================
+// ARRASTAR E SOLTAR
+// ============================================
+
+const uploadArea = $("uploadArea");
+
+["dragenter","dragover"].forEach(event => {
+
+    uploadArea.addEventListener(event, e => {
+        e.preventDefault();
+        uploadArea.classList.add("drag");
+    });
+
+});
+
+["dragleave","drop"].forEach(event => {
+
+    uploadArea.addEventListener(event, e => {
+        e.preventDefault();
+        uploadArea.classList.remove("drag");
+    });
+
+});
+
+uploadArea.addEventListener("drop", e => {
+    addFiles(e.dataTransfer.files);
+});
+
+// ============================================
+// FORMATAR TAMANHO
+// ============================================
+
+function formatSize(bytes) {
+
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(0) + " KB";
+    }
+
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+
+}
+
+function getMedia(id) {
+    return library.find(item => item.id === Number(id));
+}
+
+// ============================================
+// BIBLIOTECA
+// ============================================
+
+async function renderLibrary() {
+
+    const query = $("searchInput").value.toLowerCase();
+
+    let items = library.filter(item => {
+
+        const matchesName = item.name.toLowerCase().includes(query);
+
+        const matchesType =
+            activeFilter === "all" || item.type === activeFilter;
+
+        return matchesName && matchesType;
+
+    });
+
+    $("counter").textContent =
+        library.length + (library.length === 1 ? " arquivo" : " arquivos");
+
+    const container = $("libraryList");
+    container.innerHTML = "";
+
+    if (!items.length) {
+
+        container.innerHTML = `
+            <div class="empty-list">
+                ${library.length ? "Nenhum resultado encontrado." :
+                "Sua biblioteca está vazia.<br>Adicione algumas mídias."}
+            </div>
+        `;
+
+        return;
+
+    }
+
+    items.forEach(item => {
+
+        container.appendChild(createMediaRow(item));
+
+    });
+
+}
+
+function createMediaRow(item, options = {}) {
+
+    const row = document.createElement("div");
+
+    row.className = "media-item" +
+        (item.id === currentId ? " selected" : "");
+
+    const icon = document.createElement("div");
+    icon.className = "media-icon";
+    icon.textContent = item.type === "video" ? "🎬" : "🎵";
+
+    const info = document.createElement("div");
+    info.className = "media-info";
+
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+
+    const detail = document.createElement("span");
+    detail.textContent =
+        (item.type === "video" ? "Vídeo" : "Áudio") +
+        " • " + formatSize(item.size);
+
+    info.append(name, detail);
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    if (options.playlistId) {
+
+        const removeFromPlaylist = document.createElement("button");
+        removeFromPlaylist.className = "icon-btn remove";
+        removeFromPlaylist.textContent = "✕";
+        removeFromPlaylist.title = "Remover da playlist";
+
+        removeFromPlaylist.addEventListener("click", e => {
+            e.stopPropagation();
+            removeFromPlaylistHandler(options.playlistId, item.id);
+        });
+
+        actions.appendChild(removeFromPlaylist);
+
+    } else {
+
+        const favorite = document.createElement("button");
+        favorite.className = "icon-btn favorite";
+        favorite.textContent = item.favorite ? "★" : "☆";
+        favorite.title = "Favoritos";
+
+        favorite.addEventListener("click", e => {
+            e.stopPropagation();
+            toggleFavorite(item.id);
+        });
+
+        actions.appendChild(favorite);
+
+        if (options.allowPlaylist !== false) {
+
+            const add = document.createElement("button");
+            add.className = "icon-btn";
+            add.textContent = "＋";
+            add.title = "Adicionar à playlist";
+
+            add.addEventListener("click", e => {
+                e.stopPropagation();
+                addToPlaylist(item.id);
+            });
+
+            actions.appendChild(add);
+
+        }
+
+        if (options.showDelete) {
+
+            const remove = document.createElement("button");
+            remove.className = "icon-btn remove";
+            remove.textContent = "✕";
+
+            remove.addEventListener("click", e => {
+                e.stopPropagation();
+                removeMedia(item.id);
+            });
+
+            actions.appendChild(remove);
+
+        }
+
+    }
+
+    row.append(icon, info, actions);
+
+    row.addEventListener("click", () => {
+        playMedia(item.id);
+    });
+
+    return row;
+
+}
+
+$("searchInput").addEventListener("input", renderLibrary);
+
+// ============================================
+// FILTROS
+// ============================================
+
+document.querySelectorAll(".filter").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".filter").forEach(b =>
+            b.classList.remove("active")
+        );
+
+        button.classList.add("active");
+
+        activeFilter = button.dataset.filter;
+
+        renderLibrary();
+
+    });
+
+});
+
+// ============================================
+// NAVEGAÇÃO
+// ============================================
+
+document.querySelectorAll(".tab").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".tab").forEach(b =>
+            b.classList.remove("active")
+        );
+
+        button.classList.add("active");
+
+        document.querySelectorAll(".page").forEach(page =>
+            page.hidden = true
+        );
+
+        $("page-" + button.dataset.page).hidden = false;
+
+    });
+
+});
+
+// ============================================
+// REPRODUÇÃO
+// ============================================
+
+function getCurrentPlayer() {
+
+    const item = getMedia(currentId);
+
+    if (!item) return null;
+
+    return item.type === "video" ? video : audio;
+
+}
+
+function revokeCurrentURL() {
+
+    if (currentURL) {
+        URL.revokeObjectURL(currentURL);
+        currentURL = null;
+    }
+
+}
+
+async function playMedia(id, autoplay = true) {
+
+    const item = getMedia(id);
+
+    if (!item) return;
+
+    audio.pause();
+    video.pause();
+
+    revokeCurrentURL();
+
+    audio.removeAttribute("src");
+    video.removeAttribute("src");
+
+    audio.load();
+    video.load();
+
+    currentId = item.id;
+
+    currentURL = URL.createObjectURL(item.blob);
+
+    $("emptyPlayer").style.display = "none";
+    $("nowPlaying").style.display = "block";
+
+    $("mediaTitle").textContent = item.name;
+
+    const isVideo = item.type === "video";
+
+    if (isVideo) {
+
+        $("audioArt").style.display = "none";
+        audio.style.display = "none";
+
+        video.style.display = "block";
+        video.src = currentURL;
+
+        $("mediaType").textContent = "🎬 Arquivo de vídeo";
+
+    } else {
+
+        video.style.display = "none";
+
+        $("audioArt").style.display = "grid";
+        $("audioArt").textContent = "🎵";
+
+        audio.style.display = "block";
+        audio.src = currentURL;
+
+        $("mediaType").textContent = "🎵 Arquivo de áudio";
+
+    }
+
+    audio.volume = $("volume").value;
+    video.volume = $("volume").value;
+
+    $("playBtn").disabled = false;
+
+    if (!currentQueue.length || !currentQueue.includes(item.id)) {
+        currentQueue = library.map(m => m.id);
+    }
+
+    // Atualiza histórico
+
+    item.lastPlayed = Date.now();
+    await saveRecord("media", item);
+
+    history = await getAll("history");
+
+    const old = history.find(h => h.mediaId === item.id);
+
+    if (old) {
+        await deleteRecord("history", old.id);
+    }
+
+    await addRecord("history", {
+        mediaId:item.id,
+        name:item.name,
+        type:item.type,
+        playedAt:Date.now()
+    });
+
+    history = await getAll("history");
+
+    renderHistory();
+    renderLibrary();
+    renderFavorites();
+
+    $("statusText").textContent = "Selecionado";
+
+    if (autoplay) playCurrent();
+    else updatePlayButton();
+
+}
+
+function playCurrent() {
+
+    const media = getCurrentPlayer();
+
+    if (!media) return;
+
+    const promise = media.play();
+
+    if (promise) {
+
+        promise.then(updatePlayButton).catch(error => {
+            console.log("Reprodução não iniciada:", error);
+            updatePlayButton();
+        });
+
+    }
+
+}
+
+$("playBtn").addEventListener("click", () => {
+
+    const media = getCurrentPlayer();
+
+    if (!media) return;
+
+    if (media.paused) playCurrent();
+    else media.pause();
+
+});
+
+function updatePlayButton() {
+
+    const media = getCurrentPlayer();
+    const playing = media && !media.paused;
+
+    $("playBtn").textContent = playing ? "⏸" : "▶";
+
+    $("audioArt").classList.toggle("playing", !!playing);
+
+    $("statusText").textContent =
+        playing ? "Reproduzindo" : "Pausado";
+
+}
+
+[audio,video].forEach(media => {
+
+    media.addEventListener("play", updatePlayButton);
+    media.addEventListener("pause", updatePlayButton);
+
+    media.addEventListener("ended", () => {
+
+        if (repeat) {
+
+            media.currentTime = 0;
+            playCurrent();
+
+        } else {
+
+            nextMedia();
+
+        }
+
+    });
+
+});
+
+// ============================================
+// CONTROLES
+// ============================================
+
+async function nextMedia() {
+
+    if (!currentQueue.length) return;
+
+    let index = currentQueue.indexOf(currentId);
+
+    if (shuffle && currentQueue.length > 1) {
+
+        let next;
+
+        do {
+            next = Math.floor(Math.random() * currentQueue.length);
+        } while (next === index);
+
+        index = next;
+
+    } else {
+
+        index++;
+
+        if (index >= currentQueue.length) index = 0;
+
+    }
+
+    await playMedia(currentQueue[index]);
+
+}
+
+async function previousMedia() {
+
+    if (!currentQueue.length) return;
+
+    let index = currentQueue.indexOf(currentId);
+
+    index--;
+
+    if (index < 0) index = currentQueue.length - 1;
+
+    await playMedia(currentQueue[index]);
+
+}
+
+$("nextBtn").addEventListener("click", nextMedia);
+$("prevBtn").addEventListener("click", previousMedia);
+
+$("shuffleBtn").addEventListener("click", () => {
+
+    shuffle = !shuffle;
+    $("shuffleBtn").classList.toggle("active",shuffle);
+
+});
+
+$("repeatBtn").addEventListener("click", () => {
+
+    repeat = !repeat;
+    $("repeatBtn").classList.toggle("active",repeat);
+
+});
+
+// Volume
+
+$("volume").addEventListener("input", e => {
+
+    audio.volume = e.target.value;
+    video.volume = e.target.value;
+
+});
+
+// ============================================
+// FAVORITOS
+// ============================================
+
+async function toggleFavorite(id) {
+
+    const item = getMedia(id);
+
+    if (!item) return;
+
+    item.favorite = !item.favorite;
+
+    await saveRecord("media",item);
+
+    await loadAll();
+
+}
+
+function renderFavorites() {
+
+    const container = $("favoritesList");
+    container.innerHTML = "";
+
+    const items = library.filter(item => item.favorite);
+
+    if (!items.length) {
+        container.innerHTML = `
+            <div class="empty-list">
+                Você ainda não adicionou favoritos.<br>
+                Use ☆ na biblioteca para marcar.
+            </div>
+        `;
+        return;
+    }
+
+    items.forEach(item => {
+
+        container.appendChild(createMediaRow(item, {
+            allowPlaylist:true,
+            showDelete:false
+        }));
+
+    });
+
+}
+
+// ============================================
+// PLAYLISTS
+// ============================================
+
+function renderPlaylists() {
+
+    const container = $("playlistList");
+    container.innerHTML = "";
+
+    if (!playlists.length) {
+
+        container.innerHTML = `
+            <div class="empty-list">
+                Nenhuma playlist criada.<br>
+                Clique em + Criar lista para começar.
+            </div>
+        `;
+
+        return;
+
+    }
+
+    playlists.forEach(list => {
+
+        const card = document.createElement("div");
+        card.className = "playlist-card";
+
+        const cover = document.createElement("div");
+        cover.className = "playlist-cover";
+        cover.textContent = "♫";
+
+        const info = document.createElement("div");
+        info.className = "playlist-info";
+
+        const name = document.createElement("strong");
+        name.textContent = list.name;
+
+        const count = document.createElement("p");
+        count.textContent = (list.items || []).length + " mídias";
+
+        info.append(name,count);
+
+        const actions = document.createElement("div");
+        actions.className = "playlist-actions";
+
+        const remove = document.createElement("button");
+        remove.className = "icon-btn remove";
+        remove.textContent = "✕";
+        remove.title = "Excluir playlist";
+
+        remove.addEventListener("click", async e => {
+
+            e.stopPropagation();
+
+            if (!confirm("Excluir a playlist " + list.name + "?")) return;
+
+            await deleteRecord("playlists",list.id);
+
+            await loadAll();
+
+            $("playlistDetail").hidden = true;
+            $("playlistList").hidden = false;
+
+        });
+
+        actions.appendChild(remove);
+        card.append(cover,info,actions);
+
+        card.addEventListener("click", () => openPlaylist(list.id));
+
+        container.appendChild(card);
+
+    });
+
+}
+
+$("createPlaylistBtn").addEventListener("click", () => {
+
+    $("playlistName").value = "";
+    $("modalBackdrop").classList.add("show");
+    $("playlistName").focus();
+
+});
+
+$("cancelModal").addEventListener("click", () => {
+    $("modalBackdrop").classList.remove("show");
+});
+
+$("savePlaylist").addEventListener("click", async () => {
+
+    const name = $("playlistName").value.trim();
+
+    if (!name) {
+        alert("Digite o nome da playlist.");
+        return;
+    }
+
+    await addRecord("playlists", {
+        name:name,
+        items:[],
+        createdAt:Date.now()
+    });
+
+    $("modalBackdrop").classList.remove("show");
+
+    await loadAll();
+
+});
+
+$("playlistName").addEventListener("keydown", e => {
+
+    if (e.key === "Enter") $("savePlaylist").click();
+
+});
+
+// ============================================
+// ABRIR PLAYLIST
+// ============================================
+
+async function openPlaylist(id) {
+
+    const list = playlists.find(p => p.id === id);
+
+    if (!list) return;
+
+    activePlaylistId = id;
+
+    $("playlistList").hidden = true;
+    $("playlistDetail").hidden = false;
+
+    $("playlistDetailTitle").textContent = list.name;
+    $("playlistDetailCount").textContent =
+        (list.items || []).length + " mídias";
+
+    const container = $("playlistTracks");
+    container.innerHTML = "";
+
+    const tracks = (list.items || [])
+        .map(id => getMedia(id))
+        .filter(Boolean);
+
+    if (!tracks.length) {
+
+        container.innerHTML = `
+            <div class="empty-list">
+                Esta playlist ainda está vazia.<br>
+                Adicione mídias pela biblioteca.
+            </div>
+        `;
+
+        return;
+
+    }
+
+    tracks.forEach(item => {
+
+        container.appendChild(createMediaRow(item, {
+            playlistId:id,
+            allowPlaylist:false
+        }));
+
+    });
+
+}
+
+$("backPlaylists").addEventListener("click", () => {
+
+    $("playlistDetail").hidden = true;
+    $("playlistList").hidden = false;
+
+    activePlaylistId = null;
+
+});
+
+// ============================================
+// ADICIONAR MÍDIA À PLAYLIST
+// ============================================
+
+async function addToPlaylist(mediaId) {
+
+    if (!playlists.length) {
+
+        alert("Crie uma playlist primeiro.");
+        return;
+
+    }
+
+    let message = "Digite o número da playlist:\n\n";
+
+    playlists.forEach((p,index) => {
+        message += (index + 1) + " - " + p.name + "\n";
+    });
+
+    const answer = prompt(message);
+
+    if (answer === null) return;
+
+    const index = Number(answer) - 1;
+    const list = playlists[index];
+
+    if (!list) {
+        alert("Playlist inválida.");
+        return;
+    }
+
+    list.items = list.items || [];
+
+    if (list.items.includes(Number(mediaId))) {
+        alert("Esta mídia já está na playlist.");
+        return;
+    }
+
+    list.items.push(Number(mediaId));
+
+    await saveRecord("playlists",list);
+
+    await loadAll();
+
+    if (activePlaylistId === list.id) {
+        openPlaylist(list.id);
+    }
+
+    alert("Mídia adicionada à playlist!");
+
+}
+
+async function removeFromPlaylistHandler(playlistId, mediaId) {
+
+    const list = await getById("playlists",playlistId);
+
+    if (!list) return;
+
+    list.items = (list.items || []).filter(id => id !== mediaId);
+
+    await saveRecord("playlists",list);
+
+    await loadAll();
+
+    openPlaylist(playlistId);
+
+}
+
+// ============================================
+// HISTÓRICO
+// ============================================
+
+function renderHistory() {
+
+    const container = $("historyList");
+    container.innerHTML = "";
+
+    const ordered = [...history].sort((a,b) =>
+        b.playedAt - a.playedAt
+    );
+
+    if (!ordered.length) {
+
+        container.innerHTML = `
+            <div class="empty-list">
+                Nenhuma mídia reproduzida ainda.
+            </div>
+        `;
+
+        return;
+
+    }
+
+    ordered.forEach(record => {
+
+        const item = getMedia(record.mediaId);
+
+        if (!item) return;
+
+        const row = document.createElement("div");
+        row.className = "history-item";
+
+        const icon = document.createElement("div");
+        icon.textContent = item.type === "video" ? "🎬" : "🎵";
+
+        const info = document.createElement("div");
+
+        const name = document.createElement("strong");
+        name.textContent = item.name;
+
+        const date = document.createElement("small");
+        date.textContent = new Date(record.playedAt).toLocaleString("pt-BR");
+
+        info.append(name,date);
+
+        const play = document.createElement("span");
+        play.textContent = "▶";
+
+        row.append(icon,info,play);
+
+        row.addEventListener("click", () => playMedia(item.id));
+
+        container.appendChild(row);
+
+    });
+
+}
+
+$("clearHistoryBtn").addEventListener("click", async () => {
+
+    if (!confirm("Limpar todo o histórico?")) return;
+
+    await clearStore("history");
+
+    history = [];
+
+    renderHistory();
+
+});
+
+// ============================================
+// REMOVER MÍDIA
+// ============================================
+
+async function removeMedia(id) {
+
+    const item = getMedia(id);
+
+    if (!item) return;
+
+    if (!confirm("Remover " + item.name + " da biblioteca?")) return;
+
+    if (currentId === id) {
+
+        audio.pause();
+        video.pause();
+
+        revokeCurrentURL();
+
+        audio.removeAttribute("src");
+        video.removeAttribute("src");
+
+        audio.load();
+        video.load();
+
+        currentId = null;
+
+        resetPlayer();
+
+    }
+
+    // Remover também das playlists
+
+    for (const list of playlists) {
+
+        list.items = (list.items || []).filter(
+            mediaId => mediaId !== id
+        );
+
+        await saveRecord("playlists",list);
+
+    }
+
+    // Remover histórico correspondente
+
+    for (const record of history) {
+
+        if (record.mediaId === id) {
+            await deleteRecord("history",record.id);
+        }
+
+    }
+
+    await deleteRecord("media",id);
+
+    currentQueue = currentQueue.filter(mediaId => mediaId !== id);
+
+    await loadAll();
+
+    if (activePlaylistId) openPlaylist(activePlaylistId);
+
+}
+
+// ============================================
+// LIMPAR BIBLIOTECA
+// ============================================
+
+$("clearBtn").addEventListener("click", async () => {
+
+    if (!library.length) return;
+
+    if (!confirm("Apagar todos os arquivos da biblioteca e as playlists?")) return;
+
+    audio.pause();
+    video.pause();
+
+    revokeCurrentURL();
+
+    audio.removeAttribute("src");
+    video.removeAttribute("src");
+
+    audio.load();
+    video.load();
+
+    currentId = null;
+    currentQueue = [];
+
+    await clearStore("media");
+    await clearStore("playlists");
+    await clearStore("history");
+
+    library = [];
+    playlists = [];
+    history = [];
+
+    activePlaylistId = null;
+
+    resetPlayer();
+
+    await loadAll();
+
+    $("playlistDetail").hidden = true;
+    $("playlistList").hidden = false;
+
+});
+
+// ============================================
+// RESET DO PLAYER
+// ============================================
+
+function resetPlayer() {
+
+    $("emptyPlayer").style.display = "block";
+
+    $("audioArt").style.display = "none";
+    audio.style.display = "none";
+    video.style.display = "none";
+
+    $("nowPlaying").style.display = "none";
+
+    $("audioArt").classList.remove("playing");
+
+    $("playBtn").disabled = true;
+    $("playBtn").textContent = "▶";
+
+    $("statusText").textContent = "Aguardando mídia";
+
+}
+
+// ============================================
+// PERMISSÃO DE ARMAZENAMENTO
+// ============================================
+
+async function requestStoragePersistence() {
+
+    if (navigator.storage && navigator.storage.persist) {
+
+        try {
+            await navigator.storage.persist();
+        } catch(error) {
+            console.log("Persistência não solicitada:",error);
+        }
+
+    }
+
+}
+
+// ============================================
+// ENCERRAMENTO
+// ============================================
+
+window.addEventListener("pagehide", () => {
+
+    audio.pause();
+    video.pause();
+
+    revokeCurrentURL();
+
+});
+
+// ============================================
+// INICIAR
+// ============================================
+
+requestStoragePersistence();
+initialize();
+
+</script>
+
+
+<script>
+/* Registro do Service Worker: caminho relativo compatível com GitHub Pages */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+            .then(registration => {
+                console.log("Media Player PRO PWA ativo:", registration.scope);
+            })
+            .catch(error => {
+                console.error("Falha ao registrar o Service Worker:", error);
+            });
+    });
+}
+</script>
+
+</body>
+</html>
