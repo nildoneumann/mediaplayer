@@ -13,7 +13,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Media Player PRO">
 
-
 <style>
 :root {
     --bg:#101827;
@@ -753,6 +752,7 @@ header,
     }
 }
 
+
 /* INTERNET - V3 */
 .internet-box{background:#111c2d;border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:15px}
 .internet-box p{color:var(--muted);font-size:12px;line-height:1.6;margin:8px 0 12px}
@@ -798,7 +798,7 @@ header,
 
 <section class="panel">
 
-    <h3 class="title">Reprodutor</h3>
+    <h2 class="title">Reprodutor</h2>
 
     <div class="player" id="player">
 
@@ -811,6 +811,7 @@ header,
         <div class="audio-art" id="audioArt">🎵</div>
 
         <video id="videoPlayer" controls playsinline></video>
+        <iframe id="youtubeFrame" title="Reprodutor do YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
         <div class="now-playing" id="nowPlaying">
             <h3 id="mediaTitle">Nome do arquivo</h3>
@@ -836,7 +837,7 @@ header,
             <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
         </div>
     </div>
-    
+
 </section>
 
 <!-- BIBLIOTECA E SEÇÕES -->
@@ -856,7 +857,7 @@ header,
     <div class="page" id="page-library">
 
         <div class="library-header">
-            <h3 class="title" style="margin:0">Minha biblioteca</h3>
+            <h2 class="title" style="margin:0">Minha biblioteca</h2>
             <span class="counter" id="counter">0 arquivos</span>
         </div>
 
@@ -932,7 +933,7 @@ header,
 
     <!-- INTERNET - V3 -->
     <div class="page" id="page-internet" hidden>
-        <h3 class="title">🌐 Reproduzir da Internet</h3>
+        <h2 class="title">🌐 Reproduzir da Internet</h2>
         <div class="internet-box">
             <strong>Adicionar link de áudio, vídeo ou YouTube</strong>
             <p>Cole o endereço de uma mídia ou um link do YouTube. O aplicativo identifica links conhecidos automaticamente.</p>
@@ -970,8 +971,8 @@ header,
 </div>
 
 <footer>
-    MEDIA PLAYER PRO · VERSÃO 2.0<br>
-    Biblioteca local com IndexedDB
+    MEDIA PLAYER PRO · VERSÃO 3.0<br>
+    Biblioteca local e reprodução pela Internet
 </footer>
 
 </div>
