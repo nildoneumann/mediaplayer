@@ -93,12 +93,12 @@ header {
     background:var(--panel);
     border:1px solid var(--border);
     border-radius:16px;
-    padding:18px;
+    padding:17px;
 }
 
 .title {
-    font-size:16px;
-    margin-bottom:15px;
+    font-size:15px;
+    margin-bottom:12px;
 }
 
 .player {
@@ -110,7 +110,7 @@ header {
     align-items:center;
     justify-content:center;
     overflow:hidden;
-    padding:20px;
+    padding:15px;
 }
 
 .player video {
@@ -145,14 +145,14 @@ header {
 }
 
 .now-playing {
-    margin-top:18px;
+    margin-top:15px;
     text-align:center;
     width:100%;
     display:none;
 }
 
 .now-playing h3 {
-    font-size:16px;
+    font-size:15px;
     overflow-wrap:anywhere;
 }
 
@@ -230,18 +230,19 @@ header {
     display:flex;
     gap:6px;
     overflow-x:auto;
-    margin-bottom:16px;
+    margin-bottom:13px;
     padding-bottom:5px;
 }
 
 .tab {
     border:0;
-    padding:11px 13px;
+    padding:10px 9px;
     border-radius:9px;
     background:var(--panel2);
     color:var(--muted);
     font-size:12px;
     white-space:nowrap;
+    font-weight:bold;
 }
 
 .tab.active {
@@ -267,9 +268,9 @@ header {
 .upload-area {
     border:2px dashed #3a506b;
     border-radius:12px;
-    padding:18px 12px;
+    padding:13px 12px;
     text-align:center;
-    margin-bottom:15px;
+    margin-bottom:13px;
 }
 
 .upload-area.drag {
@@ -752,6 +753,27 @@ header,
     }
 }
 
+/* INTERNET - V3 */
+.internet-box{background:#111c2d;border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:15px}
+.internet-box p{color:var(--muted);font-size:12px;line-height:1.6;margin:8px 0 12px}
+.internet-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+.internet-form input,.internet-form select{width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:9px;background:#0d1726;color:var(--text);outline:none}
+.internet-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:9px}
+.internet-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.online-list{display:grid;gap:8px}
+.online-row{display:flex;align-items:center;gap:10px;padding:11px;background:#111c2d;border:1px solid var(--border);border-radius:10px;min-width:0}
+.online-row .online-info{flex:1;min-width:0}
+.online-row strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.online-row small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere;margin-top:4px}
+.online-row .online-actions{display:flex;gap:6px;flex:0 0 auto}
+.online-row button{border:0;border-radius:7px;padding:8px 9px;background:var(--panel2);color:var(--text)}
+.online-row button.play-online{background:var(--primary)}
+.online-empty{padding:20px;text-align:center;color:var(--muted);font-size:12px;background:#111c2d;border-radius:10px}
+#youtubeFrame{width:100%;aspect-ratio:16/9;max-height:430px;border:0;border-radius:10px;background:#000;display:none}
+#videoPlayer.online-video{display:block}
+.online-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+@media(max-width:520px){.internet-form{grid-template-columns:1fr}.internet-form .btn-primary{width:100%}.internet-options{grid-template-columns:1fr}.online-row{align-items:flex-start}.online-row .online-actions{flex-direction:column}.online-row button{padding:7px}}
+
 </style>
 </head>
 
@@ -776,7 +798,7 @@ header,
 
 <section class="panel">
 
-    <h2 class="title">Reprodutor</h2>
+    <h3 class="title">Reprodutor</h3>
 
     <div class="player" id="player">
 
@@ -814,7 +836,7 @@ header,
             <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
         </div>
     </div>
-
+    
 </section>
 
 <!-- BIBLIOTECA E SEÇÕES -->
@@ -826,6 +848,7 @@ header,
         <button class="tab" data-page="playlists">📋 Playlists</button>
         <button class="tab" data-page="favorites">⭐ Favoritos</button>
         <button class="tab" data-page="history">🕘 Histórico</button>
+        <button class="tab" data-page="internet">🌐 Internet</button>
     </nav>
 
     <!-- BIBLIOTECA -->
@@ -833,7 +856,7 @@ header,
     <div class="page" id="page-library">
 
         <div class="library-header">
-            <h2 class="title" style="margin:0">Minha biblioteca</h2>
+            <h3 class="title" style="margin:0">Minha biblioteca</h3>
             <span class="counter" id="counter">0 arquivos</span>
         </div>
 
@@ -907,6 +930,42 @@ header,
         <div id="historyList"></div>
     </div>
 
+    <!-- INTERNET - V3 -->
+    <div class="page" id="page-internet" hidden>
+        <h3 class="title">🌐 Reproduzir da Internet</h3>
+        <div class="internet-box">
+            <strong>Adicionar link de áudio, vídeo ou YouTube</strong>
+            <p>Cole o endereço de uma mídia ou um link do YouTube. O aplicativo identifica links conhecidos automaticamente.</p>
+            <div class="internet-form">
+                <input id="onlineUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="url">
+                <button class="btn-primary" id="playOnlineBtn">▶ Reproduzir</button>
+            </div>
+            <div class="internet-options">
+                <input id="onlineTitle" type="text" placeholder="Nome (opcional)">
+                <select id="onlineType">
+                    <option value="auto">Detectar tipo automaticamente</option>
+                    <option value="audio">Link de áudio</option>
+                    <option value="video">Link de vídeo</option>
+                </select>
+            </div>
+            <div class="internet-actions">
+                <button class="btn-secondary" id="saveOnlineFavoriteBtn">☆ Salvar nos favoritos</button>
+                <button class="btn-secondary" id="openOnlineTabBtn">↗ Abrir no navegador</button>
+            </div>
+            <div class="online-note">YouTube: o vídeo será exibido pelo player incorporado oficial. Links diretos dependem de o servidor permitir reprodução externa e de o navegador aceitar o formato. Páginas de redes sociais e links protegidos podem não funcionar como mídia direta.</div>
+        </div>
+        <div class="library-header">
+            <h2 class="title" style="margin:0">⭐ Favoritos online</h2>
+            <span class="counter" id="onlineFavoriteCount">0 links</span>
+        </div>
+        <div id="onlineFavoritesList" class="online-list"></div>
+        <div class="library-header" style="margin-top:20px">
+            <h2 class="title" style="margin:0">🕘 Histórico online</h2>
+            <button class="btn-secondary" id="clearOnlineHistoryBtn">Limpar</button>
+        </div>
+        <div id="onlineHistoryList" class="online-list"></div>
+    </div>
+
 </section>
 </div>
 
@@ -937,7 +996,7 @@ header,
 // ============================================
 
 const DB_NAME = "MediaPlayerPRO";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let db;
 
@@ -970,6 +1029,13 @@ function openDatabase() {
                     keyPath:"id",
                     autoIncrement:true
                 });
+            }
+
+            if (!database.objectStoreNames.contains("onlineFavorites")) {
+                database.createObjectStore("onlineFavorites", {keyPath:"id", autoIncrement:true});
+            }
+            if (!database.objectStoreNames.contains("onlineHistory")) {
+                database.createObjectStore("onlineHistory", {keyPath:"id", autoIncrement:true});
             }
 
         };
@@ -1031,6 +1097,10 @@ const video = $("videoPlayer");
 let library = [];
 let playlists = [];
 let history = [];
+let onlineFavorites = [];
+let onlineHistory = [];
+let onlineMode = false;
+let currentOnline = null;
 
 let currentId = null;
 let currentURL = null;
@@ -1074,7 +1144,11 @@ async function loadAll() {
     library = await getAll("media");
     playlists = await getAll("playlists");
     history = await getAll("history");
+    onlineFavorites = await getAll("onlineFavorites");
+    onlineHistory = await getAll("onlineHistory");
 
+    renderOnlineFavorites();
+    renderOnlineHistory();
     renderLibrary();
     renderPlaylists();
     renderFavorites();
@@ -1391,6 +1465,8 @@ document.querySelectorAll(".tab").forEach(button => {
 
 function getCurrentPlayer() {
 
+    if (onlineMode) return currentOnline && currentOnline.kind !== "youtube" ? (currentOnline.kind === "video" ? video : audio) : null;
+
     const item = getMedia(currentId);
 
     if (!item) return null;
@@ -1416,6 +1492,11 @@ async function playMedia(id, autoplay = true) {
 
     audio.pause();
     video.pause();
+    onlineMode = false;
+    currentOnline = null;
+    $("youtubeFrame").style.display = "none";
+    $("youtubeFrame").src = "about:blank";
+    video.classList.remove("online-video");
 
     revokeCurrentURL();
 
@@ -1538,20 +1619,29 @@ function updatePlayButton() {
     const playing = media && !media.paused;
 
     $("playBtn").textContent = playing ? "⏸" : "▶";
-
     $("audioArt").classList.toggle("playing", !!playing);
-
-    $("statusText").textContent =
-        playing ? "Reproduzindo" : "Pausado";
+    if (onlineMode && currentOnline && currentOnline.kind === "youtube") {
+        $("playBtn").disabled = true;
+        $("statusText").textContent = "YouTube incorporado · use os controles do vídeo";
+        return;
+    }
+    $("playBtn").disabled = !media;
+    $("statusText").textContent = playing ? "Reproduzindo" : "Pausado";
 
 }
 
 [audio,video].forEach(media => {
 
+    media.addEventListener("error", () => {
+        if (onlineMode) $("statusText").textContent = "Não foi possível reproduzir este link. Tente Abrir no navegador ou confira se o servidor permite reprodução externa.";
+    });
+
     media.addEventListener("play", updatePlayButton);
     media.addEventListener("pause", updatePlayButton);
 
     media.addEventListener("ended", () => {
+
+        if (onlineMode) return;
 
         if (repeat) {
 
@@ -2112,6 +2202,10 @@ $("clearBtn").addEventListener("click", async () => {
 
 function resetPlayer() {
 
+    onlineMode = false;
+    currentOnline = null;
+    $("youtubeFrame").src = "about:blank";
+    $("youtubeFrame").style.display = "none";
     $("emptyPlayer").style.display = "block";
 
     $("audioArt").style.display = "none";
@@ -2128,6 +2222,179 @@ function resetPlayer() {
     $("statusText").textContent = "Aguardando mídia";
 
 }
+
+
+// ============================================
+// INTERNET - LINKS DIRETOS E YOUTUBE (V3)
+// ============================================
+
+function normalizeOnlineUrl(raw) {
+    let url;
+    try { url = new URL(String(raw || "").trim()); }
+    catch { throw new Error("Informe um endereço de internet válido."); }
+    if (!["http:", "https:"].includes(url.protocol)) throw new Error("Use um link iniciado por http:// ou https://.");
+    return url;
+}
+
+function getYouTubeId(url) {
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    let id = "";
+    if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] || "";
+    else if (["youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com"].includes(host)) {
+        if (url.pathname === "/watch") id = url.searchParams.get("v") || "";
+        else if (/^\/(embed|shorts|live)\//.test(url.pathname)) id = url.pathname.split("/")[2] || "";
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+function inferOnlineKind(url, selected) {
+    if (getYouTubeId(url)) return "youtube";
+    if (selected === "audio" || selected === "video") return selected;
+    const path = url.pathname.toLowerCase();
+    if (/\.(mp3|m4a|aac|ogg|oga|wav|flac|opus|weba)$/.test(path)) return "audio";
+    if (/\.(mp4|m4v|webm|ogv|mov|m3u8|mpd)$/.test(path)) return "video";
+    return "video";
+}
+
+function readableOnlineTitle(url, custom) {
+    if (custom.trim()) return custom.trim();
+    const yt = getYouTubeId(url);
+    if (yt) return "YouTube · " + yt;
+    const last = decodeURIComponent(url.pathname.split("/").filter(Boolean).pop() || "");
+    return last || url.hostname;
+}
+
+async function playOnline(rawUrl, customTitle="", selectedType="auto", saveToHistory=true) {
+    let url;
+    try { url = normalizeOnlineUrl(rawUrl); }
+    catch(error) { alert(error.message); return; }
+
+    const kind = inferOnlineKind(url, selectedType);
+    const title = readableOnlineTitle(url, customTitle);
+    audio.pause(); video.pause();
+    revokeCurrentURL();
+    audio.removeAttribute("src"); video.removeAttribute("src");
+    audio.load(); video.load();
+    currentId = null; currentQueue = [];
+    onlineMode = true;
+    currentOnline = {url:url.href, title, kind};
+
+    $("emptyPlayer").style.display = "none";
+    $("audioArt").style.display = kind === "audio" ? "grid" : "none";
+    $("audioArt").textContent = kind === "audio" ? "🌐" : "🎵";
+    $("nowPlaying").style.display = "block";
+    $("mediaTitle").textContent = title;
+    $("mediaType").textContent = kind === "youtube" ? "▶ YouTube · vídeo online" : (kind === "audio" ? "🌐 Áudio online" : "🎬 Vídeo online");
+    $("youtubeFrame").style.display = "none";
+    $("youtubeFrame").src = "about:blank";
+    video.classList.remove("online-video");
+    audio.style.display = "none";
+    video.style.display = "none";
+
+    if (kind === "youtube") {
+        const id = getYouTubeId(url);
+        const embed = new URL("https://www.youtube-nocookie.com/embed/" + id);
+        embed.searchParams.set("autoplay", "1");
+        embed.searchParams.set("rel", "0");
+        $("youtubeFrame").src = embed.href;
+        $("youtubeFrame").style.display = "block";
+        $("playBtn").disabled = true;
+        $("playBtn").textContent = "▶";
+        $("statusText").textContent = "YouTube · use os controles do vídeo";
+    } else {
+        const element = kind === "audio" ? audio : video;
+        element.src = url.href;
+        element.volume = $("volume").value;
+        element.style.display = "block";
+        if (kind === "video") video.classList.add("online-video");
+        $("playBtn").disabled = false;
+        $("statusText").textContent = "Carregando mídia online...";
+        const promise = element.play();
+        if (promise) promise.catch(() => {
+            $("statusText").textContent = "Toque em ▶ para iniciar · o servidor pode bloquear a reprodução";
+            updatePlayButton();
+        });
+    }
+
+    if (saveToHistory) {
+        const previous = onlineHistory.find(item => item.url === url.href);
+        if (previous) await deleteRecord("onlineHistory", previous.id);
+        await addRecord("onlineHistory", {url:url.href, title, kind, playedAt:Date.now()});
+        onlineHistory = await getAll("onlineHistory");
+        renderOnlineHistory();
+    }
+}
+
+function createOnlineRow(item, isFavorite) {
+    const row = document.createElement("div");
+    row.className = "online-row";
+    const info = document.createElement("div"); info.className = "online-info";
+    const title = document.createElement("strong"); title.textContent = item.title || item.url;
+    const detail = document.createElement("small");
+    detail.textContent = (item.kind === "youtube" ? "YouTube" : item.kind === "audio" ? "Áudio" : "Vídeo") + " · " + item.url;
+    info.append(title, detail);
+    const actions = document.createElement("div"); actions.className = "online-actions";
+    const play = document.createElement("button"); play.className = "play-online"; play.textContent = "▶"; play.title = "Reproduzir";
+    play.addEventListener("click", () => playOnline(item.url, item.title || "", "auto"));
+    actions.append(play);
+    if (isFavorite) {
+        const remove = document.createElement("button"); remove.textContent = "★"; remove.title = "Remover favorito";
+        remove.addEventListener("click", async () => { await deleteRecord("onlineFavorites", item.id); onlineFavorites = await getAll("onlineFavorites"); renderOnlineFavorites(); });
+        actions.append(remove);
+    }
+    row.append(info, actions);
+    return row;
+}
+
+function renderOnlineFavorites() {
+    const box = $("onlineFavoritesList"); if (!box) return;
+    box.innerHTML = "";
+    $("onlineFavoriteCount").textContent = onlineFavorites.length + (onlineFavorites.length === 1 ? " link" : " links");
+    if (!onlineFavorites.length) { box.innerHTML = '<div class="online-empty">Nenhum favorito online salvo ainda.</div>'; return; }
+    [...onlineFavorites].sort((a,b) => (b.savedAt || 0) - (a.savedAt || 0)).forEach(item => box.append(createOnlineRow(item, true)));
+}
+
+function renderOnlineHistory() {
+    const box = $("onlineHistoryList"); if (!box) return;
+    box.innerHTML = "";
+    const ordered = [...onlineHistory].sort((a,b) => b.playedAt - a.playedAt);
+    if (!ordered.length) { box.innerHTML = '<div class="online-empty">Nenhum link reproduzido ainda.</div>'; return; }
+    ordered.forEach(item => {
+        const row = createOnlineRow(item, false);
+        const date = document.createElement("small"); date.textContent = new Date(item.playedAt).toLocaleString("pt-BR");
+        row.querySelector(".online-info").append(date);
+        const remove = document.createElement("button"); remove.textContent = "✕"; remove.title = "Remover do histórico";
+        remove.addEventListener("click", async () => { await deleteRecord("onlineHistory", item.id); onlineHistory = await getAll("onlineHistory"); renderOnlineHistory(); });
+        row.querySelector(".online-actions").append(remove);
+        box.append(row);
+    });
+}
+
+$("playOnlineBtn").addEventListener("click", () => {
+    const raw = $("onlineUrl").value.trim();
+    if (!raw) { alert("Cole primeiro um link de áudio, vídeo ou YouTube."); return; }
+    playOnline(raw, $("onlineTitle").value, $("onlineType").value);
+});
+$("onlineUrl").addEventListener("keydown", e => { if (e.key === "Enter") $("playOnlineBtn").click(); });
+$("saveOnlineFavoriteBtn").addEventListener("click", async () => {
+    const raw = $("onlineUrl").value.trim();
+    if (!raw) { alert("Cole um link antes de salvar nos favoritos."); return; }
+    let url; try { url = normalizeOnlineUrl(raw); } catch(error) { alert(error.message); return; }
+    if (onlineFavorites.some(item => item.url === url.href)) { alert("Este link já está nos favoritos online."); return; }
+    const kind = inferOnlineKind(url, $("onlineType").value);
+    await addRecord("onlineFavorites", {url:url.href, title:readableOnlineTitle(url, $("onlineTitle").value), kind, savedAt:Date.now()});
+    onlineFavorites = await getAll("onlineFavorites"); renderOnlineFavorites();
+    alert("Link salvo nos favoritos online!");
+});
+$("openOnlineTabBtn").addEventListener("click", () => {
+    const raw = $("onlineUrl").value.trim(); if (!raw) { alert("Cole um link primeiro."); return; }
+    try { const url = normalizeOnlineUrl(raw); window.open(url.href, "_blank", "noopener,noreferrer"); }
+    catch(error) { alert(error.message); }
+});
+$("clearOnlineHistoryBtn").addEventListener("click", async () => {
+    if (!onlineHistory.length || !confirm("Limpar todo o histórico online?")) return;
+    await clearStore("onlineHistory"); onlineHistory = []; renderOnlineHistory();
+});
 
 // ============================================
 // PERMISSÃO DE ARMAZENAMENTO
@@ -2167,22 +2434,14 @@ window.addEventListener("pagehide", () => {
 requestStoragePersistence();
 initialize();
 
-</script>
 
-
-<script>
-/* Registro do Service Worker: caminho relativo compatível com GitHub Pages */
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+// PWA: atualização do app shell (cache versionado na V3)
+if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
-            .then(registration => {
-                console.log("Media Player PRO PWA ativo:", registration.scope);
-            })
-            .catch(error => {
-                console.error("Falha ao registrar o Service Worker:", error);
-            });
+        navigator.serviceWorker.register("./service-worker.js").catch(err => console.log("Service Worker:", err));
     });
 }
+
 </script>
 
 </body>
