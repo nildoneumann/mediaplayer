@@ -416,6 +416,10 @@ header {
 
 .icon-btn.favorite {color:#aefc53}
 .icon-btn.remove {color:var(--danger)}
+.icon-btn.remove:hover {
+    background:rgba(255,119,119,.14);
+}
+.icon-btn { flex:0 0 auto; }
 
 .empty-list {
     text-align:center;
@@ -1308,7 +1312,7 @@ async function renderLibrary() {
 
     items.forEach(item => {
 
-        container.appendChild(createMediaRow(item));
+        container.appendChild(createMediaRow(item, { showDelete: true }));
 
     });
 
@@ -1389,7 +1393,8 @@ function createMediaRow(item, options = {}) {
 
             const remove = document.createElement("button");
             remove.className = "icon-btn remove";
-            remove.textContent = "✕";
+            remove.textContent = "🗑";
+            remove.title = "Excluir mídia da biblioteca";
 
             remove.addEventListener("click", e => {
                 e.stopPropagation();
