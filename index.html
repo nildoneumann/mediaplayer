@@ -975,8 +975,8 @@ header,
 </div>
 
 <footer>
-    MEDIA PLAYER PRO · VERSÃO 3.0<br>
-    Biblioteca local e reprodução pela Internet
+    MEDIA PLAYER PRO · VERSÃO 3.2<br>
+    Biblioteca local, Internet, YouTube e transmissões MPEG-TS
 </footer>
 
 </div>
@@ -994,6 +994,7 @@ header,
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.min.js"></script>
 <script>
 
 // ============================================
@@ -1106,6 +1107,7 @@ let onlineFavorites = [];
 let onlineHistory = [];
 let onlineMode = false;
 let currentOnline = null;
+let mpegtsPlayer = null;
 
 let currentId = null;
 let currentURL = null;
@@ -1481,6 +1483,16 @@ function getCurrentPlayer() {
 
 }
 
+function destroyMpegtsPlayer() {
+    if (mpegtsPlayer) {
+        try { mpegtsPlayer.pause(); } catch (e) {}
+        try { mpegtsPlayer.unload(); } catch (e) {}
+        try { mpegtsPlayer.detachMediaElement(); } catch (e) {}
+        try { mpegtsPlayer.destroy(); } catch (e) {}
+        mpegtsPlayer = null;
+    }
+}
+
 function revokeCurrentURL() {
 
     if (currentURL) {
@@ -1496,6 +1508,7 @@ async function playMedia(id, autoplay = true) {
 
     if (!item) return;
 
+    destroyMpegtsPlayer();
     audio.pause();
     video.pause();
     onlineMode = false;
@@ -2208,6 +2221,7 @@ $("clearBtn").addEventListener("click", async () => {
 
 function resetPlayer() {
 
+    destroyMpegtsPlayer();
     onlineMode = false;
     currentOnline = null;
     $("youtubeFrame").src = "about:blank";
@@ -2258,8 +2272,12 @@ function inferOnlineKind(url, selected) {
     if (selected === "audio" || selected === "video") return selected;
     const path = url.pathname.toLowerCase();
     if (/\.(mp3|m4a|aac|ogg|oga|wav|flac|opus|weba)$/.test(path)) return "audio";
-    if (/\.(mp4|m4v|webm|ogv|mov|m3u8|mpd)$/.test(path)) return "video";
+    if (/\.(mp4|m4v|webm|ogv|mov|m3u8|mpd|ts)$/.test(path)) return "video";
     return "video";
+}
+
+function isMpegTsUrl(url) {
+    return /\.ts$/i.test(url.pathname);
 }
 
 function readableOnlineTitle(url, custom) {
@@ -2276,7 +2294,9 @@ async function playOnline(rawUrl, customTitle="", selectedType="auto", saveToHis
     catch(error) { alert(error.message); return; }
 
     const kind = inferOnlineKind(url, selectedType);
+    const isTs = kind === "video" && isMpegTsUrl(url);
     const title = readableOnlineTitle(url, customTitle);
+    destroyMpegtsPlayer();
     audio.pause(); video.pause();
     revokeCurrentURL();
     audio.removeAttribute("src"); video.removeAttribute("src");
@@ -2290,7 +2310,7 @@ async function playOnline(rawUrl, customTitle="", selectedType="auto", saveToHis
     $("audioArt").textContent = kind === "audio" ? "🌐" : "🎵";
     $("nowPlaying").style.display = "block";
     $("mediaTitle").textContent = title;
-    $("mediaType").textContent = kind === "youtube" ? "▶ YouTube · vídeo online" : (kind === "audio" ? "🌐 Áudio online" : "🎬 Vídeo online");
+    $("mediaType").textContent = kind === "youtube" ? "▶ YouTube · vídeo online" : (kind === "audio" ? "🌐 Áudio online" : (isTs ? "📡 Transmissão MPEG-TS online" : "🎬 Vídeo online"));
     $("youtubeFrame").style.display = "none";
     $("youtubeFrame").src = "about:blank";
     video.classList.remove("online-video");
@@ -2307,6 +2327,39 @@ async function playOnline(rawUrl, customTitle="", selectedType="auto", saveToHis
         $("playBtn").disabled = true;
         $("playBtn").textContent = "▶";
         $("statusText").textContent = "YouTube · use os controles do vídeo";
+    } else if (isTs && window.mpegts && mpegts.isSupported()) {
+        video.style.display = "block";
+        video.classList.add("online-video");
+        video.volume = $("volume").value;
+        $("playBtn").disabled = false;
+        $("statusText").textContent = "Preparando transmissão MPEG-TS...";
+        try {
+            mpegtsPlayer = mpegts.createPlayer({
+                type: "mpegts",
+                isLive: true,
+                url: url.href,
+                cors: true
+            }, {
+                enableWorker: true,
+                enableStashBuffer: true,
+                stashInitialSize: 128
+            });
+            mpegtsPlayer.attachMediaElement(video);
+            mpegtsPlayer.on(mpegts.Events.ERROR, (errorType, errorDetail, errorInfo) => {
+                console.warn("Erro MPEG-TS:", errorType, errorDetail, errorInfo);
+                $("statusText").textContent = "Falha no fluxo TS: verifique CORS, conexão e acesso ao servidor.";
+            });
+            mpegtsPlayer.load();
+            const promise = mpegtsPlayer.play();
+            if (promise && promise.catch) promise.catch(error => {
+                console.warn("Reprodução TS não iniciada:", error);
+                $("statusText").textContent = "Toque em ▶ para iniciar a transmissão.";
+                updatePlayButton();
+            });
+        } catch (error) {
+            console.error("Não foi possível iniciar MPEG-TS:", error);
+            $("statusText").textContent = "Não foi possível iniciar o fluxo TS neste navegador.";
+        }
     } else {
         const element = kind === "audio" ? audio : video;
         element.src = url.href;
@@ -2314,10 +2367,10 @@ async function playOnline(rawUrl, customTitle="", selectedType="auto", saveToHis
         element.style.display = "block";
         if (kind === "video") video.classList.add("online-video");
         $("playBtn").disabled = false;
-        $("statusText").textContent = "Carregando mídia online...";
+        $("statusText").textContent = isTs ? "Este navegador não oferece suporte MSE para MPEG-TS." : "Carregando mídia online...";
         const promise = element.play();
         if (promise) promise.catch(() => {
-            $("statusText").textContent = "Toque em ▶ para iniciar · o servidor pode bloquear a reprodução";
+            $("statusText").textContent = isTs ? "Não foi possível reproduzir TS. Verifique suporte do navegador e acesso ao servidor." : "Toque em ▶ para iniciar · o servidor pode bloquear a reprodução";
             updatePlayButton();
         });
     }
@@ -2426,6 +2479,7 @@ async function requestStoragePersistence() {
 
 window.addEventListener("pagehide", () => {
 
+    destroyMpegtsPlayer();
     audio.pause();
     video.pause();
 
