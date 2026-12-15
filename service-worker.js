@@ -2,7 +2,7 @@
    Estratégia Network First para atualizar a interface sem exigir reinstalação.
    O escopo e os caminhos são relativos, funcionando em subpastas do GitHub Pages.
 */
-const CACHE_NAME = "media-player-pro-shell-v1";
+const CACHE_NAME = "media-player-pro-shell-v2";
 const BASE_URL = self.registration.scope;
 const APP_SHELL = [
     BASE_URL,
